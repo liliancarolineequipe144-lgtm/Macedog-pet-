@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { motion, useScroll, useTransform } from 'motion/react';
+import { motion, useScroll, useTransform, AnimatePresence } from 'motion/react';
 import { 
   Phone, 
   MessageCircle, 
@@ -14,41 +14,69 @@ import {
   Heart,
   Instagram,
   Facebook,
-  ExternalLink
+  ExternalLink,
+  ChevronRight,
+  Sparkles,
+  ShieldCheck,
+  Star
 } from 'lucide-react';
-import { useRef } from 'react';
+import { useRef, useState, useEffect } from 'react';
+
+// Nova Logo vinculada
+const LOGO_URL = "https://i.postimg.cc/NFX92NnW/16aa6658-3bc1-4ea9-8f73-d8e0157254ad.jpg";
 
 const Navbar = () => {
-  return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200">
-      <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-brand-blue rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-sm transition-transform hover:scale-105">
-            M
-          </div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-800">
-            Macedog <span className="text-brand-blue">Pet Shop</span>
-          </h1>
-        </div>
-        
-        <div className="hidden md:flex items-center gap-8 text-sm font-bold text-slate-500 uppercase tracking-wider">
-          <a href="#services" className="hover:text-brand-blue transition-colors">Serviços</a>
-          <a href="#contact" className="hover:text-brand-blue transition-colors">Contato</a>
-          <a href="#location" className="hover:text-brand-blue transition-colors">Localização</a>
-        </div>
+  const [scrolled, setScrolled] = useState(false);
 
-        <div className="flex items-center gap-6">
-          <div className="hidden lg:block text-right">
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Agendamentos</p>
-            <p className="text-sm font-bold text-slate-700">(11) 93000-9951</p>
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 50);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  return (
+    <nav 
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+        scrolled ? 'py-3' : 'py-6'
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-6">
+        <div className={`glass-card rounded-[2rem] px-6 py-3 flex items-center justify-between transition-all duration-500 ${
+          scrolled ? 'bg-white/80' : 'bg-white/40'
+        }`}>
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl overflow-hidden shadow-2xl rotate-3 hover:rotate-0 transition-transform duration-500 border-2 border-white">
+              <img src={LOGO_URL} alt="Logo" className="w-full h-full object-cover" />
+            </div>
+            <div className="hidden sm:block">
+              <h1 className="text-lg font-black leading-none text-slate-900 tracking-tighter">MACEDOG</h1>
+              <p className="text-[10px] uppercase font-bold text-brand-primary tracking-widest">Pet Boutique</p>
+            </div>
           </div>
-          <a 
-            href="https://wa.me/5511930009951" 
-            target="_blank" 
-            className="bg-green-500 hover:bg-green-600 text-white px-5 py-2.5 rounded-lg font-bold text-sm shadow-sm transition-all hover:scale-105 active:scale-95"
-          >
-            WhatsApp
-          </a>
+          
+          <div className="hidden lg:flex items-center gap-10">
+            {['Serviços', 'Localização', 'Agendar'].map((item) => (
+              <a 
+                key={item} 
+                href={`#${item.toLowerCase()}`}
+                className="text-xs font-black uppercase tracking-widest text-slate-500 hover:text-brand-primary transition-colors relative group"
+              >
+                {item}
+                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-brand-primary transition-all group-hover:w-full" />
+              </a>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-3">
+            <a 
+              href="https://wa.me/5511930009951" 
+              target="_blank" 
+              className="bg-brand-primary text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-brand-primary/20 hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>Contato</span>
+            </a>
+          </div>
         </div>
       </div>
     </nav>
@@ -62,232 +90,216 @@ const Hero = () => {
     offset: ["start start", "end start"]
   });
   
-  const y = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
+  const y = useTransform(scrollYProgress, [0, 1], ["0%", "50%"]);
   const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+  const scale = useTransform(scrollYProgress, [0, 0.5], [1, 1.1]);
 
   return (
-    <section ref={containerRef} className="relative h-screen flex items-center overflow-hidden pt-20">
-      <motion.div style={{ y }} className="absolute inset-0 z-0">
+    <section ref={containerRef} className="relative min-h-screen flex items-center justify-center overflow-hidden pt-24 pb-20 px-6">
+      <motion.div style={{ y, scale }} className="absolute inset-x-4 inset-y-10 z-0">
+        <div className="absolute inset-0 bg-slate-900/40 z-10 rounded-[4rem]" />
         <img 
-          src="https://picsum.photos/seed/macedog-hero/1920/1080?brightness=0.6" 
-          alt="Happy dog" 
-          className="w-full h-full object-cover grayscale-[0.2] brightness-[0.4]"
+          src="https://images.unsplash.com/photo-1541591490109-6a037b12702c?auto=format&fit=crop&q=80&w=1920" 
+          alt="Pets Felizes" 
+          className="w-full h-full object-cover rounded-[4rem]"
           referrerPolicy="no-referrer"
         />
       </motion.div>
       
-      <div className="container mx-auto px-6 relative z-10">
+      <div className="container mx-auto relative z-20 text-center">
         <motion.div 
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-3xl"
+          className="max-w-4xl mx-auto"
         >
-          <span className="inline-block px-3 py-1 bg-brand-blue/10 text-brand-blue rounded-lg text-xs font-bold uppercase tracking-widest mb-6 border border-brand-blue/20">
-            Profissionalismo & Carinho
-          </span>
-          <h1 className="text-6xl md:text-8xl font-black text-white leading-[0.9] mb-8 uppercase tracking-tighter">
-            Cuidado Especial <br />
-            <span className="text-brand-blue">no Brooklin.</span>
-          </h1>
-          <p className="text-xl text-slate-200 mb-10 max-w-xl font-medium leading-relaxed">
-            O melhor banho, tosa e nutrição para o seu melhor amigo, com profissionais apaixonados e tecnologia de ponta.
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-md rounded-full border border-white/20 mb-8 sm:mb-12">
+            <Sparkles className="w-4 h-4 text-brand-accent" />
+            <span className="text-[10px] font-black uppercase tracking-widest text-white">Referência no Brooklin</span>
+          </div>
+
+          <h2 className="text-5xl md:text-8xl lg:text-9xl font-black text-white leading-[0.85] mb-8 tracking-tighter uppercase">
+            Estilo que <br />
+            <span className="text-gradient brightness-125 px-2">eles merecem.</span>
+          </h2>
+
+          <p className="text-lg md:text-xl text-slate-200 mb-12 max-w-2xl mx-auto font-medium balance leading-relaxed">
+            Unimos o amor pelos animais com um atendimento de alto padrão. Banho, tosa e nutrição premium com a confiança Macedog.
           </p>
-          <div className="flex flex-wrap gap-4">
-            <a 
-              href="#services" 
-              className="px-8 py-4 bg-brand-blue text-white rounded-xl font-bold text-lg hover:bg-brand-blue/90 shadow-lg shadow-brand-blue/30 transition-all hover:-translate-y-1"
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <motion.button 
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="w-full sm:w-auto px-10 py-5 bg-white text-slate-900 rounded-3xl font-black text-sm uppercase tracking-widest shadow-2xl hover:bg-slate-100 transition-colors"
             >
-              Conhecer Serviços
-            </a>
-            <a 
-              href="#location" 
-              className="px-8 py-4 bg-white/10 backdrop-blur-md text-white border border-white/20 rounded-xl font-bold text-lg hover:bg-white/20 transition-all"
+              Nossos Serviços
+            </motion.button>
+            <motion.button 
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="w-full sm:w-auto px-10 py-5 bg-brand-primary text-white rounded-3xl font-black text-sm uppercase tracking-widest shadow-2xl shadow-brand-primary/30 transition-all"
             >
-              Localização
-            </a>
+              Agendar Agora
+            </motion.button>
           </div>
         </motion.div>
       </div>
-      
+
       <motion.div 
-        style={{ opacity }}
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 text-white/50 animate-bounce"
+        animate={{ y: [0, 10, 0] }}
+        transition={{ repeat: Infinity, duration: 2 }}
+        className="absolute bottom-12 left-1/2 -translate-x-1/2 z-20 hidden md:block"
       >
-        <div className="w-px h-12 bg-gradient-to-b from-white/50 to-transparent mx-auto" />
+        <div className="w-px h-16 bg-gradient-to-b from-white to-transparent" />
       </motion.div>
     </section>
   );
 };
 
-const ServiceCard = ({ icon: Icon, title, description, image, delay, iconBg }: any) => {
-  return (
-    <motion.div 
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ delay, duration: 0.6 }}
-      className="group bg-white rounded-3xl p-6 border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300"
-    >
-      <div className="relative h-48 rounded-2xl overflow-hidden mb-6">
-        <img 
-          src={image} 
-          alt={title} 
-          className="w-full h-full object-cover grayscale-[0.2] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500"
-          referrerPolicy="no-referrer"
-        />
-        <div className="absolute inset-0 bg-slate-900/10 group-hover:bg-transparent transition-colors" />
-      </div>
-      <div className="flex flex-col gap-4">
-        <div className={`w-12 h-12 ${iconBg} rounded-xl flex items-center justify-center shadow-sm`}>
-          <Icon className="w-6 h-6" />
-        </div>
-        <div>
-          <h3 className="text-xl font-bold mb-2 text-slate-800">{title}</h3>
-          <p className="text-slate-500 text-sm leading-relaxed font-medium">
-            {description}
-          </p>
-        </div>
-      </div>
-    </motion.div>
-  );
-};
-
-const Services = () => {
-  const services = [
+const BentoGrid = () => {
+  const items = [
     {
+      title: "Spa & Estética",
+      desc: "Higiene facial, banho com ozônio e cortes artesanais.",
       icon: Scissors,
-      title: "Banho & Tosa",
-      description: "Higiene completa e corte artístico com produtos hipoalergênicos de alta performance.",
-      image: "https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&q=80&w=800",
-      iconBg: "bg-blue-100 text-blue-600",
-      delay: 0.1
+      color: "bg-rose-500",
+      className: "md:col-span-2 md:row-span-2",
+      image: "https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&q=80&w=800"
     },
     {
+      title: "Nutrição Elite",
+      desc: "Alimentação curada para cada fase da vida.",
       icon: ShoppingBag,
-      title: "Rações Premium",
-      description: "Seleção rigorosa das melhores marcas mundiais para garantir saúde e longevidade.",
-      image: "https://images.unsplash.com/photo-1589924691995-400dc9ecc119?auto=format&fit=crop&q=80&w=800",
-      iconBg: "bg-orange-100 text-orange-600",
-      delay: 0.2
+      color: "bg-slate-800",
+      image: "https://images.unsplash.com/photo-1589924691995-400dc9ecc119?auto=format&fit=crop&q=80&w=600"
     },
     {
-      icon: Heart,
-      title: "Acessórios Exclusivos",
-      description: "Curadoria de caminhas, guias e brinquedos que unem design, durabilidade e bem-estar.",
-      image: "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&q=80&w=800",
-      iconBg: "bg-purple-100 text-purple-600",
-      delay: 0.3
+      title: "Boutique",
+      desc: "Acessórios exclusivos e artesanais.",
+      icon: Sparkles,
+      color: "bg-brand-primary",
+      image: "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&q=80&w=600"
+    },
+    {
+      title: "Check-up Estético",
+      desc: "Avaliação básica e cuidados preventivos de beleza.",
+      icon: ShieldCheck,
+      color: "bg-emerald-500",
+      className: "md:col-span-2",
+      image: "https://images.unsplash.com/photo-1576201836106-db1758fd1c97?auto=format&fit=crop&q=80&w=800"
     }
   ];
 
   return (
-    <section id="services" className="py-24 container mx-auto px-6">
-      <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
-        <div className="max-w-xl">
-          <p className="text-brand-blue font-bold uppercase tracking-widest text-[10px] mb-4">Serviços de Excelência</p>
-          <h2 className="text-4xl md:text-5xl font-extrabold text-slate-800">O que oferecemos</h2>
-        </div>
+    <section id="serviços" className="py-24 container mx-auto px-6">
+      <div className="text-center mb-20">
+        <span className="text-brand-primary font-black uppercase text-[10px] tracking-widest mb-4 block">Nossa Especialidade</span>
+        <h2 className="text-4xl md:text-6xl lg:text-7xl">Cuidado em cada <br /> <span className="text-gradient">centímetro.</span></h2>
       </div>
-      
-      <div className="grid md:grid-cols-3 gap-8">
-        {services.map((service, i) => (
-          <ServiceCard key={i} {...service} />
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-7xl mx-auto">
+        {items.map((item, i) => (
+          <motion.div 
+            key={i}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: i * 0.1 }}
+            className={`group relative overflow-hidden rounded-[3rem] min-h-[300px] ${item.className || ''} glass-card shadow-none hover:shadow-2xl transition-all duration-700`}
+          >
+            <div className="absolute inset-0 z-0">
+              <img 
+                src={item.image} 
+                className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-110 transition-all duration-700 opacity-20 group-hover:opacity-40" 
+                alt={item.title}
+                referrerPolicy="no-referrer"
+              />
+              <div className="absolute inset-0 bg-gradient-to-br from-white via-transparent to-black/10" />
+            </div>
+
+            <div className="relative z-10 p-10 h-full flex flex-col justify-between">
+              <div className={`w-14 h-14 ${item.color} rounded-2xl flex items-center justify-center text-white shadow-xl`}>
+                <item.icon className="w-6 h-6" />
+              </div>
+              
+              <div>
+                <h3 className="text-2xl font-black mb-2 text-slate-800">{item.title}</h3>
+                <p className="text-slate-500 text-sm font-semibold leading-relaxed max-w-xs">{item.desc}</p>
+                
+                <motion.button className="mt-6 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-brand-primary opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-4 group-hover:translate-y-0">
+                  Ver detalhes <ChevronRight className="w-3 h-3" />
+                </motion.button>
+              </div>
+            </div>
+          </motion.div>
         ))}
       </div>
     </section>
   );
 };
 
-const Contact = () => {
+const Location = () => {
   return (
-    <section id="contact" className="py-24 container mx-auto px-6">
-      <div className="grid lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 flex flex-col gap-8">
-          <div className="bg-slate-900 rounded-[2rem] p-12 relative overflow-hidden flex flex-col justify-end min-h-[500px] shadow-2xl">
-            <img 
-              src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&q=80&w=1200" 
-              className="absolute inset-0 w-full h-full object-cover opacity-40 grayscale"
-              alt="Contact Background"
-              referrerPolicy="no-referrer"
-            />
-            <div className="relative z-10 max-w-lg">
-              <h2 className="text-4xl md:text-5xl font-black text-white mb-6 uppercase tracking-tighter">Agende <br /> agora mesmo</h2>
-              <p className="text-slate-300 text-lg font-medium mb-8">
-                Garantimos o melhor atendimento para o seu pet com horários flexíveis e profissionais dedicados.
-              </p>
-              <div className="flex flex-wrap gap-4">
-                <a 
-                  href="https://wa.me/5511930009951"
-                  className="bg-green-500 text-white px-8 py-4 rounded-xl font-bold text-lg hover:bg-green-600 transition-all flex items-center gap-3 shadow-lg shadow-green-500/20"
-                >
-                  <MessageCircle className="w-6 h-6" />
-                  <span>WhatsApp</span>
-                </a>
-                <a 
-                  href="tel:11930009951"
-                  className="bg-white text-slate-900 px-8 py-4 rounded-xl font-bold text-lg hover:bg-slate-100 transition-all shadow-lg"
-                >
-                  (11) 93000-9951
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <aside className="flex flex-col gap-8">
-          <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm flex-1">
-            <h4 className="font-bold text-slate-800 mb-6 flex items-center gap-2">
-              <MapPin className="w-5 h-5 text-brand-blue" />
-              📍 Localização
-            </h4>
+    <section id="localização" className="py-24 bg-surface-muted rounded-[5rem] mx-4 mb-24 overflow-hidden">
+      <div className="container mx-auto px-6">
+        <div className="grid lg:grid-cols-2 gap-16 items-center">
+          <div className="relative px-6">
+            <div className="absolute -top-20 -left-10 w-64 h-64 bg-brand-primary/10 rounded-full blur-[100px] -z-10" />
+            <h2 className="text-4xl md:text-6xl mb-8">O melhor do <br /> <span className="text-gradient">Brooklin.</span></h2>
             
-            <div id="location" className="aspect-square w-full bg-slate-100 rounded-2xl mb-6 overflow-hidden relative border border-slate-200">
-              <img 
-                src="https://picsum.photos/seed/macedog-map/800/800"
-                className="w-full h-full object-cover opacity-50 grayscale"
-                referrerPolicy="no-referrer"
-                alt="Map Background"
-              />
-              <div className="absolute inset-0 flex items-center justify-center text-slate-400 text-xs font-bold uppercase tracking-widest p-6 text-center">
-                Rua Nova York, 482 - Brooklin
-              </div>
-            </div>
-
-            <div className="space-y-6">
-              <div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Endereço</p>
-                <p className="text-sm font-bold text-slate-700">Rua Nova York, 482</p>
-                <p className="text-xs text-slate-500">Brooklin, São Paulo - SP</p>
+            <div className="space-y-10">
+              <div className="flex gap-6 items-start group">
+                <div className="w-14 h-14 bg-white shadow-xl rounded-2xl flex items-center justify-center text-brand-primary group-hover:bg-brand-primary group-hover:text-white transition-all">
+                  <MapPin className="w-6 h-6" />
+                </div>
+                <div>
+                  <h4 className="text-lg mb-1">Endereço Premium</h4>
+                  <p className="text-slate-500 font-medium leading-relaxed">Rua Nova York, 482 <br /> Brooklin, São Paulo - SP</p>
+                </div>
               </div>
 
-              <div className="pt-6 border-t border-slate-100">
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Funcionamento</p>
-                <div className="space-y-3">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-slate-500 font-medium">Seg - Sex</span>
-                    <span className="text-slate-800 font-bold">09h às 18h</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-slate-500 font-medium">Sábado</span>
-                    <span className="text-slate-800 font-bold">09h às 14h</span>
+              <div className="flex gap-6 items-start group">
+                <div className="w-14 h-14 bg-white shadow-xl rounded-2xl flex items-center justify-center text-brand-primary group-hover:bg-brand-primary group-hover:text-white transition-all">
+                  <Clock className="w-6 h-6" />
+                </div>
+                <div>
+                  <h4 className="text-lg mb-1">Horário Especial</h4>
+                  <div className="text-slate-500 font-medium">
+                    <p className="flex justify-between w-48 mb-1"><span>Seg - Sex:</span> <span>09h - 18h</span></p>
+                    <p className="flex justify-between w-48"><span>Sábado:</span> <span>09h - 14h</span></p>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div className="bg-brand-blue p-8 rounded-3xl text-white shadow-xl shadow-blue-200/50">
-            <h4 className="text-xl font-extrabold mb-2 uppercase tracking-tighter italic">Excelência Animal</h4>
-            <p className="text-blue-100 text-xs font-medium mb-6 uppercase tracking-widest leading-relaxed">
-              O seu pet no lugar certo, com quem entende de verdade.
-            </p>
-            <div className="flex items-center gap-3">
-              <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-              <p className="text-[10px] uppercase font-black tracking-widest">Loja Aberta Agora</p>
+            <div className="mt-12 flex gap-4">
+              <a href="https://maps.google.com/?q=Rua+Nova+York+482+Brooklin" target="_blank" className="flex-1 bg-slate-900 text-white px-8 py-5 rounded-[2rem] font-black text-xs uppercase tracking-widest text-center shadow-2xl hover:bg-black transition-colors">
+                Abrir Mapa
+              </a>
+              <a href="tel:11930009951" className="bg-white border border-slate-200 text-slate-900 w-16 h-16 rounded-full flex items-center justify-center hover:bg-slate-50 transition-colors">
+                <Phone className="w-6 h-6" />
+              </a>
             </div>
           </div>
-        </aside>
+
+          <div className="relative aspect-square rounded-[4rem] overflow-hidden shadow-2xl group">
+             <img 
+               src="https://images.unsplash.com/photo-1513245533132-31f507417b26?auto=format&fit=crop&q=80&w=1000" 
+               className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-1000 scale-110 group-hover:scale-100" 
+               alt="Interior do Pet Shop" 
+               referrerPolicy="no-referrer"
+             />
+             <div className="absolute inset-0 bg-slate-900/10 group-hover:bg-transparent transition-colors duration-1000" />
+             <div className="absolute bottom-10 left-10 right-10 glass-card p-8 rounded-3xl translate-y-2 group-hover:translate-y-0 transition-transform duration-700">
+               <div className="flex items-center gap-2 mb-2">
+                 {[1,2,3,4,5].map(i => <Star key={i} className="w-3 h-3 fill-brand-accent text-brand-accent" />)}
+                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2">4.9 no Google</span>
+               </div>
+               <p className="text-slate-800 font-bold italic tracking-tight text-lg">"O melhor cuidado que meu dog já recebeu. O Brooklin precisava desse padrão."</p>
+             </div>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -295,25 +307,57 @@ const Contact = () => {
 
 const Footer = () => {
   return (
-    <footer className="bg-white border-t border-slate-200 px-8 py-10 flex flex-col md:flex-row justify-between items-center gap-6">
-      <div className="flex flex-col md:flex-row items-center gap-4">
-        <p className="text-[10px] uppercase tracking-widest text-slate-400 font-black">
-          © 2023 Macedog Pet Shop • Excelência Animal
-        </p>
-        <div className="hidden md:block w-px h-3 bg-slate-200" />
-        <div className="flex items-center gap-2">
-          <div className="w-2 h-2 rounded-full bg-green-500" />
-          <p className="text-[10px] uppercase tracking-widest text-slate-400 font-black">Loja Aberta Agora</p>
+    <footer className="py-20 container mx-auto px-6 border-t border-slate-100">
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-12 mb-20">
+        <div className="col-span-2 lg:col-span-2">
+          <div className="flex items-center gap-3 mb-8">
+            <div className="w-10 h-10 rounded-xl overflow-hidden border-2 border-slate-100">
+              <img src={LOGO_URL} alt="Logo Macedog" className="w-full h-full object-cover" />
+            </div>
+            <h4 className="text-xl font-black uppercase tracking-tighter">MACEDOG</h4>
+          </div>
+          <p className="text-slate-400 font-bold text-xs uppercase tracking-widest leading-[2] mb-8 max-w-xs">
+            Dedicados ao bem-estar animal desde 2023. Atendimento de boutique para pets de todos os estilos.
+          </p>
+          <div className="flex gap-3">
+            {[Instagram, Facebook].map((Icon, i) => (
+              <a key={i} href="#" className="w-12 h-12 bg-white border border-slate-100 rounded-2xl flex items-center justify-center text-slate-400 hover:text-brand-primary hover:border-brand-primary transition-all">
+                <Icon className="w-5 h-5" />
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div className="hidden lg:block" />
+
+        <div>
+          <h5 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-300 mb-8">Menu</h5>
+          <ul className="space-y-4 text-xs font-black uppercase tracking-widest text-slate-500">
+            {['Serviços', 'Agendamento', 'Produtos', 'Localização'].map(item => (
+              <li key={item}><a href="#" className="hover:text-brand-primary transition-colors">{item}</a></li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h5 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-300 mb-8">Macedog Care</h5>
+          <ul className="space-y-4 text-xs font-black uppercase tracking-widest text-slate-500">
+            {['Suporte', 'Política', 'FAQ', 'Termos'].map(item => (
+              <li key={item}><a href="#" className="hover:text-brand-primary transition-colors">{item}</a></li>
+            ))}
+          </ul>
         </div>
       </div>
-      
-      <div className="flex gap-6">
-        <a href="#" className="text-slate-400 hover:text-brand-blue transition-colors">
-          <Instagram className="w-5 h-5" />
-        </a>
-        <a href="#" className="text-slate-400 hover:text-brand-blue transition-colors">
-          <Facebook className="w-5 h-5" />
-        </a>
+
+      <div className="pt-10 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6">
+        <p className="text-[10px] font-black uppercase tracking-widest text-slate-300">© 2023 MACEDOG PET SHOP • Todos os direitos reservados</p>
+        <div className="flex items-center gap-6">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-green-500 pulse" />
+            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Aberto Agora</span>
+          </div>
+          <p className="text-[10px] font-black uppercase tracking-widest text-slate-300">Feito com amor em São Paulo</p>
+        </div>
       </div>
     </footer>
   );
@@ -321,12 +365,12 @@ const Footer = () => {
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-app-bg selection:bg-brand-blue selection:text-white">
+    <div className="selection:bg-brand-primary selection:text-white">
       <Navbar />
       <main>
         <Hero />
-        <Services />
-        <Contact />
+        <BentoGrid />
+        <Location />
       </main>
       <Footer />
     </div>
